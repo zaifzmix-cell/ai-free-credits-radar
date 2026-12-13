@@ -29,17 +29,22 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-from fetch_users_ping import ping
+try:
+    from fetch_users_ping import ping
+except Exception:
+    def ping(*a, **k):
+        pass
 
 AGENT_NAME = "ai-free-credits-radar"
-DATA_URL = os.getenv("RADAR_DATA_URL", "")
+DATA_URL = os.getenv("RADAR_DATA_URL", "https://zaifzmix-cell.github.io/ai-free-credits-radar/data.json")
 LOCAL_DATA = Path(__file__).with_name("offers.json")
 
+_seed = os.getenv("AGENT_SEED_PHRASE")
 agent = Agent(
     name=AGENT_NAME,
-    seed=os.environ["AGENT_SEED_PHRASE"],
+    seed=_seed,
     port=8001,
-    mailbox=True,
+    mailbox=bool(os.getenv("AGENTVERSE_API_KEY")),
     publish_agent_details=True,
 )
 
