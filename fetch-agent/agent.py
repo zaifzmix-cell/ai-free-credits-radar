@@ -37,7 +37,7 @@ except Exception:
 
 AGENT_NAME = "ai-free-credits-radar"
 DATA_URL = os.getenv("RADAR_DATA_URL", "https://zaifzmix-cell.github.io/ai-free-credits-radar/data.json")
-LOCAL_DATA = Path(__file__).with_name("offers.json")
+LOCAL_DATA = Path("offers.json")
 
 _seed = os.getenv("AGENT_SEED_PHRASE")
 agent = Agent(
