@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Free-Credits Radar — verified offers only</title>
+<meta name="description" content="Tracks official free credits, trials and promotions for ChatGPT, Codex and Claude. Every offer checked against the official provider page.">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b1;--accent:#f0b429;--good:#3fb950;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:2.5rem 1rem 1rem;text-align:center}h1{margin:.2rem 0;font-size:2rem}.sub{color:var(--muted);max-width:640px;margin:.5rem auto}
+main{max-width:960px;margin:0 auto;padding:1rem}
+.filters{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:1rem 0}
+button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:.4rem 1rem;cursor:pointer}
+button.active{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem}
+.card h3{margin:.3rem 0}.tag{font-size:.75rem;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.perk{font-weight:600}.meta{color:var(--muted);font-size:.9rem}.card a{color:var(--accent)}
+section{margin:2rem 0}h2{border-bottom:1px solid var(--line);padding-bottom:.4rem}
+.debunk{border:1px solid var(--bad);border-radius:12px;padding:1rem}
+footer{color:var(--muted);text-align:center;padding:2rem 1rem;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:2.2rem">📡</div>
+<h1>AI Free-Credits Radar</h1>
+<p class="sub">Official free credits, trials and promotions for ChatGPT, Codex and Claude — for indie hackers and solo builders. Every offer is checked against the official provider page; community posts are leads, never evidence.</p>
+<p class="meta" id="verified"></p>
+</header>
+<main>
+<div class="filters" id="filters"></div>
+<div class="grid" id="offers"></div>
+<section><h2>Expired</h2><div class="grid" id="expired"></div></section>
+<section><h2>Debunked claims</h2><div id="debunked"></div></section>
+</main>
+<footer>Built during Merry Shipmas (Dec 2026). Amounts are stated only in the terms the official page supports. Always re-check the official page before claiming.</footer>
+<script>
+let DATA=null, filter="All";
+function card(o){
+  return `<article class="card"><div class="tag">${o.provider} · ${o.type||""}</div>
+  <h3>${o.title}</h3><p class="perk">${o.perk}</p>
+  ${o.eligibility?`<p class="meta"><b>Who:</b> ${o.eligibility}</p>`:""}
+  ${o.window?`<p class="meta"><b>When:</b> ${o.window}</p>`:""}
+  ${o.claim?`<p class="meta"><b>Claim:</b> ${o.claim}</p>`:""}
+  <p><a href="${o.source}" target="_blank" rel="noopener">Official source ↗</a></p></article>`;
+}
+function render(){
+  const list=DATA.offers.filter(o=>filter==="All"||o.provider===filter);
+  document.getElementById("offers").innerHTML=list.map(card).join("")||"<p>No offers for this filter.</p>";
+  document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("active",b.textContent===filter));
+}
+fetch("data.json").then(r=>r.json()).then(d=>{
+  DATA=d;
+  document.getElementById("verified").textContent="Last verified against official pages: "+d.verified_on;
+  const providers=["All",...new Set(d.offers.map(o=>o.provider))];
+  document.getElementById("filters").innerHTML=providers.map(p=>`<button onclick="filter='${p}';render()">${p}</button>`).join("");
+  render();
+  document.getElementById("expired").innerHTML=d.expired.map(card).join("");
+  document.getElementById("debunked").innerHTML=d.debunked.map(x=>
+    `<div class="debunk"><p><b>Claim:</b> ${x.claim}</p><p class="meta">${x.finding}</p><p class="meta">Checked ${x.checked_on}</p></div>`).join("");
+}).catch(e=>{document.getElementById("offers").innerHTML="<p>Failed to load data.json: "+e+"</p>"});
+</script>
+</body>
+</html>
